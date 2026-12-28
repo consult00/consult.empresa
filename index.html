@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luiz Correa Consultoria | Gestão Financeira & Logística</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#1e3a8a',
+              600: '#2563eb',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Print optimization */
+    @media print {
+      body { background: #fff !important; }
+      #sidebar, #topbar, .no-print, #toast-container, .modal-backdrop { display: none !important; }
+      #main-wrapper { margin-left: 0 !important; padding: 0 !important; width: 100% !important; }
+      #print-header { display: block !important; }
+      .print-break { page-break-inside: avoid; }
+      .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+    }
+    #print-header { display: none; }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/60 z-30 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-navy-900 text-slate-100 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col border-r border-slate-800 shadow-xl">
+    <!-- Brand -->
+    <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-800 flex items-center justify-center shadow-lg shadow-blue-900/50 text-white font-display font-extrabold text-lg">
+          LC
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-sm tracking-tight text-white leading-tight">Luiz Correa</h1>
+          <p class="text-[10px] font-medium text-blue-300 uppercase tracking-wider">Financeiro & Logística</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Global Client Selector -->
+    <div class="px-5 py-4 border-b border-slate-800 bg-slate-900/60">
+      <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+        <i class="fa-solid fa-building-user mr-1 text-blue-400"></i> Cliente / Empresa Ativa
+      </label>
+      <select id="global-client-select" onchange="changeActiveClient(this.value)" class="w-full bg-slate-800 border border-slate-700 text-white text-xs rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium cursor-pointer">
+        <option value="all">Todos os Clientes (Consolidado)</option>
+      </select>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto px-3 py-5 space-y-1">
+      <p class="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Menu Principal</p>
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-navy-700 text-white shadow-sm">
+        <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard Geral
+      </button>
+      <button onclick="switchTab('clientes')" data-tab="clientes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-building w-5 text-center"></i> Clientes / Empresas
+      </button>
+      <button onclick="switchTab('financeiro')" data-tab="financeiro" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-wallet w-5 text-center"></i> Financeiro
+      </button>
+      <button onclick="switchTab('logistica')" data-tab="logistica" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-truck-fast w-5 text-center"></i> Logística & Frotas
+      </button>
+      <button onclick="switchTab('cnpj')" data-tab="cnpj" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-file-shield w-5 text-center"></i> Documentos & Alvarás
+      </button>
+      <button onclick="switchTab('rh')" data-tab="rh" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-users-gear w-5 text-center"></i> Equipe & RH
+      </button>
+      <button onclick="switchTab('agenda')" data-tab="agenda" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-calendar-check w-5 text-center"></i> Agenda & Rotinas
+      </button>
+      <button onclick="switchTab('consultoria')" data-tab="consultoria" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        <i class="fa-solid fa-clipboard-check w-5 text-center"></i> Consultoria & 5W2H
+      </button>
+
+      <div class="pt-5">
+        <p class="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Sistema</p>
+        <button onclick="switchTab('config')" data-tab="config" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+          <i class="fa-solid fa-gear w-5 text-center"></i> Backup & Relatórios
+        </button>
+      </div>
+    </nav>
+
+    <!-- Footer info -->
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
+      <div class="flex items-center justify-between mb-1">
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Dados salvos localmente</span>
+        <span id="sidebar-date" class="text-[11px] text-slate-500"></span>
+      </div>
+      <p class="text-[10px] text-slate-500">© 2026 Luiz Correa Consultoria</p>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div id="main-wrapper" class="lg:ml-72 min-h-screen flex flex-col">
+
+    <!-- Print-Only Executive Header -->
+    <div id="print-header" class="mb-6 pb-4 border-b-2 border-navy-900">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-2xl font-display font-bold text-navy-900">Luiz Correa Consultoria</h1>
+          <p class="text-sm text-slate-600">Relatório Executivo — Consultoria & Assessoria Financeira e Logística</p>
+        </div>
+        <div class="text-right text-xs text-slate-600">
+          <p id="print-client-label" class="font-semibold text-navy-900">Visão Consolidada</p>
+          <p id="print-date-label"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Topbar -->
+    <header id="topbar" class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <div>
+          <h2 id="page-title" class="font-display font-bold text-lg sm:text-xl text-navy-900 leading-tight">Dashboard Geral</h2>
+          <p id="page-subtitle" class="text-xs text-slate-500">Visão executiva consolidada de todos os clientes</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden md:flex items-center relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 text-slate-400 text-xs"></i>
+          <input id="global-quick-search" onkeydown="handleGlobalSearch(event)" type="text" placeholder="Busca rápida (Enter)..." class="pl-8 pr-3 py-1.5 w-48 lg:w-60 text-xs bg-slate-100 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 transition" />
+        </div>
+        <span id="active-client-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-navy-700 border border-blue-200">
+          <i class="fa-solid fa-layer-group"></i> Todos os Clientes
+        </span>
+        <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white hover:bg-navy-800 transition shadow-sm">
+          <i class="fa-solid fa-print"></i> Imprimir / PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+
+      <!-- ==================== TAB: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-content space-y-6">
+        <!-- Quick Actions Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-blue-50 text-navy-700 flex items-center justify-center text-sm"><i class="fa-solid fa-bolt"></i></span>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Ações Rápidas</p>
+              <p class="text-[11px] text-slate-500">Atalhos para o dia a dia da consultoria</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchTab('clientes'); openClientModal();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-navy-700 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-building mr-1"></i> + Cliente</button>
+            <button onclick="switchTab('financeiro'); openFinanceModal();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-wallet mr-1"></i> + Lançamento</button>
+            <button onclick="switchTab('logistica'); switchLogSubTab('frota'); openVehicleModal();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-truck mr-1"></i> + Veículo</button>
+            <button onclick="switchTab('cnpj'); openDocModal();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-file-shield mr-1"></i> + Documento</button>
+            <button onclick="switchTab('rh'); openEmployeeModal();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-user-plus mr-1"></i> + Funcionário</button>
+            <button onclick="switchTab('agenda'); openAgendaModal();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-cyan-50 hover:text-cyan-700 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-calendar-plus mr-1"></i> + Rotina/Agenda</button>
+            <button onclick="switchTab('consultoria'); openTaskModal();" class="px-3 py-1.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-semibold transition"><i class="fa-solid fa-clipboard-check mr-1"></i> + Ação 5W2H</button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div id="dashboard-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Secondary Fleet/Logistics KPIs -->
+        <div id="dashboard-fleet-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 print-break">
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-display font-bold text-slate-900">Fluxo de Caixa Mensal</h3>
+                <p class="text-xs text-slate-500">Comparativo de Receitas vs. Despesas</p>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Últimos 6 meses</span>
+            </div>
+            <div class="h-72 relative">
+              <canvas id="chart-cashflow"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="mb-4">
+              <h3 class="font-display font-bold text-slate-900">Custos Logísticos</h3>
+              <p class="text-xs text-slate-500">Distribuição por categoria</p>
+            </div>
+            <div class="h-72 relative flex items-center justify-center">
+              <canvas id="chart-logistics"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerts Panel -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-break">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                <i class="fa-solid fa-bell"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-slate-900">Painel de Alertas & Pendências</h3>
+                <p class="text-xs text-slate-500">Contas a vencer/atrasadas, manutenções próximas e documentação de frota</p>
+              </div>
+            </div>
+            <span id="alerts-count" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">0 alertas</span>
+          </div>
+          <div id="dashboard-alerts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: CLIENTES ==================== -->
+      <section id="tab-clientes" class="tab-content hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row gap-3 flex-1">
+            <div class="relative flex-1 max-w-md">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input id="client-search" oninput="renderClientes()" type="text" placeholder="Buscar por nome, razão social, CNPJ ou cidade..." class="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <select id="client-status-filter" onchange="renderClientes()" class="px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="all">Todos os Status</option>
+              <option value="Ativo">Ativo</option>
+              <option value="Em Implantação">Em Implantação</option>
+              <option value="Inativo">Inativo</option>
+            </select>
+          </div>
+          <button onclick="openClientModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition">
+            <i class="fa-solid fa-plus"></i> Novo Cliente
+          </button>
+        </div>
+
+        <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ==================== TAB: FINANCEIRO ==================== -->
+      <section id="tab-financeiro" class="tab-content hidden space-y-5">
+        <!-- Summary Cards -->
+        <div id="finance-summary-cards" class="grid grid-cols-2 lg:grid-cols-5 gap-4"></div>
+
+        <!-- Filters & Actions -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 flex-1">
+              <div class="relative col-span-2 sm:col-span-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="fin-filter-search" oninput="renderFinanceiro()" type="text" placeholder="Buscar descrição..." class="w-full pl-8 pr-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <select id="fin-filter-type" onchange="renderFinanceiro()" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-blue-500">
+                <option value="all">Tipo: Todos</option>
+                <option value="Receita">Receita</option>
+                <option value="Despesa">Despesa</option>
+              </select>
+              <select id="fin-filter-status" onchange="renderFinanceiro()" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-blue-500">
+                <option value="all">Status: Todos</option>
+                <option value="Pago">Pago</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Atrasado">Atrasado</option>
+              </select>
+              <select id="fin-filter-cat" onchange="renderFinanceiro()" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-blue-500">
+                <option value="all">Categoria: Todas</option>
+                <option value="Honorários">Honorários</option>
+                <option value="Frete">Frete</option>
+                <option value="Folha">Folha</option>
+                <option value="Impostos">Impostos</option>
+                <option value="Combustível">Combustível</option>
+                <option value="Manutenção">Manutenção</option>
+                <option value="Fornecedores">Fornecedores</option>
+                <option value="Outros">Outros</option>
+              </select>
+              <input id="fin-filter-month" onchange="renderFinanceiro()" type="month" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportFinanceCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">
+                <i class="fa-solid fa-file-csv"></i> Exportar CSV
+              </button>
+              <button onclick="openFinanceModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition">
+                <i class="fa-solid fa-plus"></i> Novo Lançamento
+      <!-- ==================== TAB: DOCUMENTOS & ALVARÁS ==================== -->
+      <section id="tab-cnpj" class="tab-content hidden space-y-5">
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5 flex items-start gap-3 text-xs text-navy-900">
+          <i class="fa-solid fa-circle-info text-blue-600 mt-0.5 text-sm"></i>
+          <p><strong>Escopo Administrativo (Não-Contábil):</strong> Este módulo é destinado ao <strong>controle de prazos e organização documental</strong> (alvarás, contratos, licenças de transporte, certificados digitais e acompanhamento de certidões). Escrituração fiscal, SPED, DRE oficial e assinatura de balanços são atribuições exclusivas de Contador habilitado (CRC).</p>
+        </div>
+        <div id="cnpj-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2.5 flex-1">
+            <select id="cnpj-filter-type" onchange="renderCnpj()" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="all">Tipo: Todos</option>
+              <option value="Alvará / Licença">Alvará / Licença</option>
+              <option value="Certificado Digital">Certificado Digital</option>
+              <option value="Contrato / Procuração">Contrato / Procuração</option>
+              <option value="ANTT / Licença de Transporte">ANTT / Licença de Transporte</option>
+              <option value="Seguro / Apólice">Seguro / Apólice</option>
+              <option value="Acomp. CND (Prazos)">Acomp. CND (Prazos)</option>
+              <option value="Outro">Outro</option>
+            </select>
+            <select id="cnpj-filter-status" onchange="renderCnpj()" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="all">Status: Todos</option>
+              <option value="Válido">Válido</option>
+              <option value="A Vencer">A Vencer</option>
+              <option value="Vencido">Vencido</option>
+              <option value="Em Renovação">Em Renovação</option>
+            </select>
+          </div>
+          <button onclick="openDocModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold transition">
+            <i class="fa-solid fa-plus"></i> Novo Documento / Certidão
+          </button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                  <th class="px-4 py-3.5">Documento / Cliente</th>
+                  <th class="px-4 py-3.5">Categoria</th>
+                  <th class="px-4 py-3.5">Protocolo / Nº</th>
+                  <th class="px-4 py-3.5">Emissão</th>
+                  <th class="px-4 py-3.5">Vencimento</th>
+                  <th class="px-4 py-3.5 text-center">Status</th>
+                  <th class="px-4 py-3.5 text-right no-print">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="cnpj-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: EQUIPE & RH ==================== -->
+      <section id="tab-rh" class="tab-content hidden space-y-5">
+        <div id="rh-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="relative flex-1 max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="rh-search" oninput="renderRh()" type="text" placeholder="Buscar funcionário por nome, cargo ou setor..." class="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button onclick="openEmployeeModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold transition">
+            <i class="fa-solid fa-user-plus"></i> Novo Funcionário
+          </button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                  <th class="px-4 py-3.5">Funcionário / Empresa</th>
+                  <th class="px-4 py-3.5">Cargo / Setor</th>
+                  <th class="px-4 py-3.5">Vínculo</th>
+                  <th class="px-4 py-3.5">Admissão</th>
+                  <th class="px-4 py-3.5">Próx. ASO / Férias</th>
+                  <th class="px-4 py-3.5 text-right">Salário</th>
+                  <th class="px-4 py-3.5 text-center">Status</th>
+                  <th class="px-4 py-3.5 text-right no-print">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="rh-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: AGENDA & ROTINAS ==================== -->
+      <section id="tab-agenda" class="tab-content hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setAgendaFilter('all')" data-ag="all" class="ag-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white">Todas</button>
+            <button onclick="setAgendaFilter('Diária')" data-ag="Diária" class="ag-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Diárias</button>
+            <button onclick="setAgendaFilter('Semanal')" data-ag="Semanal" class="ag-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Semanais</button>
+            <button onclick="setAgendaFilter('Mensal')" data-ag="Mensal" class="ag-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Mensais</button>
+            <button onclick="setAgendaFilter('Compromisso')" data-ag="Compromisso" class="ag-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Compromissos</button>
+          </div>
+          <button onclick="openAgendaModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold transition">
+            <i class="fa-solid fa-plus"></i> Nova Rotina / Compromisso
+          </button>
+        </div>
+        <div id="agenda-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ==================== TAB: CONSULTORIA & TAREFAS ==================== -->
+      <section id="tab-consultoria" class="tab-content hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <!-- Plano de Ação 5W2H -->
+          <div class="xl:col-span-2 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div>
+                <h3 class="font-display font-bold text-slate-900">Plano de Ação (5W2H)</h3>
+                <p class="text-xs text-slate-500">Acompanhamento de entregas e custos estimados da consultoria</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="task-filter-status" onchange="renderConsultoria()" class="px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white">
+                  <option value="all">Status: Todos</option>
+                  <option value="Pendente">Pendente</option>
+                  <option value="Em Andamento">Em Andamento</option>
+                  <option value="Concluída">Concluída</option>
+                </select>
+                <button onclick="openTaskModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold transition">
+                  <i class="fa-solid fa-plus"></i> Nova Ação
+                </button>
+              </div>
+            </div>
+            <div id="tasks-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Bloco de Notas / Pareceres Técnicos -->
+          <div class="space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-display font-bold text-slate-900">Pareceres & Notas Rápidas</h3>
+                  <p class="text-xs text-slate-500">Vinculado ao cliente selecionado</p>
+                </div>
+                <button onclick="openNoteModal()" class="p-2 rounded-xl bg-blue-50 text-navy-700 hover:bg-blue-100 transition" title="Nova nota">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+              <div id="notes-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: CONFIGURAÇÕES / BACKUP ==================== -->
+      <section id="tab-config" class="tab-content hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-blue-50 text-navy-700 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-database"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-slate-900">Backup & Restauração (JSON)</h3>
+                <p class="text-xs text-slate-500">Todos os dados ficam salvos no seu navegador (localStorage)</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600">Exporte periodicamente um arquivo de backup para segurança ou para transferir seus dados para outro computador.</p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="exportBackupJSON()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold transition">
+                <i class="fa-solid fa-download"></i> Exportar Backup JSON
+              </button>
+              <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition cursor-pointer">
+                <i class="fa-solid fa-upload"></i> Importar Backup JSON
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-file-pdf"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-slate-900">Relatório Executivo</h3>
+                <p class="text-xs text-slate-500">Impressão limpa com cabeçalho Luiz Correa Consultoria</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600">Gere uma visão para impressão ou salve em PDF diretamente pelo navegador com layout otimizado.</p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+                <i class="fa-solid fa-print"></i> Imprimir / Salvar PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="md:col-span-2 bg-white rounded-2xl p-6 border border-red-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-slate-900">Zerar Todos os Dados</h3>
+                <p class="text-xs text-slate-500">Apaga permanentemente todos os clientes, lançamentos financeiros, veículos, rotas, manutenções, ações e pareceres.</p>
+              </div>
+            </div>
+            <button onclick="openResetConfirmModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">
+              <i class="fa-solid fa-trash-can"></i> Zerar Todos os Dados
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="app-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div onclick="closeModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden z-10">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="modal-title" class="font-display font-bold text-lg text-navy-900">Título</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] space-y-2 max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // DATA LAYER (COMPLETAMENTE ZERADO - SEM DADOS FICTÍCIOS)
+    // =========================================================================
+    const STORAGE_KEY = 'luiz_correa_consultoria_v2_clean';
+
+    function getEmptyData() {
+      return {
+        clients: [],
+        finance: [],
+        vehicles: [],
+        routes: [],
+        maintenance: [],
+        documents: [],
+        employees: [],
+        agenda: [],
+        tasks: [],
+        notes: []
+      };
+    }
+
+    let db = loadData();
+    let activeClientId = 'all';
+    let currentTab = 'dashboard';
+    let currentLogSubTab = 'frota';
+    let currentAgendaFilter = 'all';
+    let cashflowChartInstance = null;
+    let logisticsChartInstance = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...getEmptyData(), ...parsed };
+        }
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+      }
+      const empty = getEmptyData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(empty));
+      return empty;
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        console.error('Erro ao salvar localStorage:', e);
+        showToast('Erro ao salvar dados no navegador.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function uid(prefix = 'id') {
+      return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function formatCurrency(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '-';
+      const [y, m, d] = iso.split('-');
+      if (!d) return iso;
+      return `${d}/${m}/${y}`;
+    }
+
+    function getClientName(clientId) {
+      const c = db.clients.find(x => x.id === clientId);
+      return c ? c.nomeFantasia : 'Geral';
+    }
+
+    function getVehicleLabel(vehicleId) {
+      const v = db.vehicles.find(x => x.id === vehicleId);
+      return v ? `${v.placa} (${v.modelo})` : 'N/A';
+    }
+
+    function filterByActiveClient(list) {
+      if (activeClientId === 'all') return list;
+      return list.filter(item => item.clientId === activeClientId);
+    }
+
+    function statusBadge(status) {
+      const map = {
+        'Ativo': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Pago': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Entregue': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Operacional': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Concluída': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Em Implantação': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Pendente': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Planejada': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Em Trânsito': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Em Rota': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Em Andamento': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Em Manutenção': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Atrasado': 'bg-red-50 text-red-700 border-red-200',
+        'Cancelada': 'bg-red-50 text-red-700 border-red-200',
+        'Inativo': 'bg-slate-100 text-slate-600 border-slate-200',
+        'Parado': 'bg-slate-100 text-slate-600 border-slate-200',
+        'Alta': 'bg-red-50 text-red-700 border-red-200',
+        'Média': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Baixa': 'bg-slate-100 text-slate-600 border-slate-200',
+        'Válido': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'A Vencer': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Vencido': 'bg-red-50 text-red-700 border-red-200',
+        'Em Renovação': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Férias': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Afastado': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Desligado': 'bg-slate-100 text-slate-600 border-slate-200',
+        'Concluído': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      };
+      const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${status}</span>`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-red-600' : 'bg-navy-800';
+      const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+      const el = document.createElement('div');
+      el.className = `${colors} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
+      el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      sb.classList.toggle('-translate-x-full');
+      bd.classList.toggle('hidden');
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      const modal = document.getElementById('app-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('app-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // NAVIGATION & GLOBAL CLIENT
+    // =========================================================================
+    function populateClientSelector() {
+      const sel = document.getElementById('global-client-select');
+      const current = sel.value || activeClientId;
+      sel.innerHTML = `<option value="all">Todos os Clientes (Consolidado)</option>` +
+        db.clients.map(c => `<option value="${c.id}">${c.nomeFantasia} (${c.status})</option>`).join('');
+      sel.value = db.clients.some(c => c.id === current) ? current : 'all';
+      activeClientId = sel.value;
+      updateActiveClientBadge();
+    }
+
+    function changeActiveClient(clientId) {
+      activeClientId = clientId;
+      document.getElementById('global-client-select').value = clientId;
+      updateActiveClientBadge();
+      renderCurrentTab();
+      showToast(clientId === 'all' ? 'Exibindo dados consolidados de todos os clientes.' : `Cliente ativo: ${getClientName(clientId)}`, 'info');
+    }
+
+    function updateActiveClientBadge() {
+      const badge = document.getElementById('active-client-badge');
+      const printLabel = document.getElementById('print-client-label');
+      if (activeClientId === 'all') {
+        badge.innerHTML = `<i class="fa-solid fa-layer-group"></i> Todos os Clientes`;
+        printLabel.textContent = 'Visão Consolidada (Todos os Clientes)';
+      } else {
+        const name = getClientName(activeClientId);
+        badge.innerHTML = `<i class="fa-solid fa-building"></i> ${name}`;
+        printLabel.textContent = `Cliente: ${name}`;
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-navy-700 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all';
+        }
+      });
+
+      const titles = {
+        dashboard: ['Dashboard Geral', 'Visão executiva consolidada e indicadores em tempo real'],
+        clientes: ['Clientes / Empresas', 'Cadastro e gestão de empresas assessoradas'],
+        financeiro: ['Financeiro & Controladoria', 'Gestão financeira gerencial, BPO, honorários e fluxo de caixa'],
+        logistica: ['Logística & Frotas', 'Veículos, rotas/viagens, abastecimentos e manutenções'],
+        cnpj: ['Documentos & Alvarás', 'Controle administrativo de prazos, contratos, licenças e alvarás'],
+        rh: ['Equipe & RH', 'Gestão de funcionários, cargos, folha gerencial e exames'],
+        agenda: ['Agenda & Rotinas', 'Compromissos e rotinas diárias, semanais e mensais'],
+        consultoria: ['Consultoria & 5W2H', 'Plano de ação estratégico e pareceres gerenciais'],
+        config: ['Backup & Relatórios', 'Exportação JSON, restauração e impressão executiva']
+      };
+      document.getElementById('page-title').textContent = titles[tab][0];
+      document.getElementById('page-subtitle').textContent = titles[tab][1];
+
+      // Close mobile sidebar
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+      }
+
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      if (currentTab === 'dashboard') renderDashboard();
+      if (currentTab === 'clientes') renderClientes();
+      if (currentTab === 'financeiro') renderFinanceiro();
+      if (currentTab === 'logistica') renderLogistica();
+      if (currentTab === 'cnpj') renderCnpj();
+      if (currentTab === 'rh') renderRh();
+      if (currentTab === 'agenda') renderAgenda();
+      if (currentTab === 'consultoria') renderConsultoria();
+    }
+
+    // =========================================================================
+    // TAB 1: DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      const fin = filterByActiveClient(db.finance);
+      const veh = filterByActiveClient(db.vehicles);
+      const rot = filterByActiveClient(db.routes);
+      const mnt = filterByActiveClient(db.maintenance);
+
+      const activeClientsCount = activeClientId === 'all'
+        ? db.clients.filter(c => c.status === 'Ativo').length
+        : 1;
+      const totalReceitas = fin.filter(f => f.tipo === 'Receita').reduce((a, b) => a + Number(b.valor), 0);
+      const totalDespesas = fin.filter(f => f.tipo === 'Despesa').reduce((a, b) => a + Number(b.valor), 0);
+      const saldo = totalReceitas - totalDespesas;
+      const rotasAndamento = rot.filter(r => r.status === 'Em Trânsito' || r.status === 'Planejada').length;
+      const custosLog = mnt.reduce((a, b) => a + Number(b.valor), 0);
+      const mrr = (activeClientId === 'all' ? db.clients.filter(c => c.status === 'Ativo') : db.clients.filter(c => c.id === activeClientId))
+        .reduce((a, b) => a + Number(b.fee || 0), 0);
+
+      document.getElementById('dashboard-kpis').innerHTML = `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Clientes / Fee Mensal</p>
+            <h3 class="text-2xl font-display font-bold text-navy-900 mt-1">${activeClientsCount} <span class="text-sm font-semibold text-blue-600">• ${formatCurrency(mrr)}</span></h3>
+            <p class="text-[11px] text-slate-500 mt-1">MRR recorrente (${db.clients.length} cadastrados)</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-navy-700 flex items-center justify-center text-lg"><i class="fa-solid fa-building"></i></div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Receita Total</p>
+            <h3 class="text-2xl font-display font-bold text-emerald-600 mt-1">${formatCurrency(totalReceitas)}</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Honorários + Fretes</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-arrow-trend-up"></i></div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Despesas Totais</p>
+            <h3 class="text-2xl font-display font-bold text-red-600 mt-1">${formatCurrency(totalDespesas)}</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Operacionais & Frota</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-lg"><i class="fa-solid fa-arrow-trend-down"></i></div>
+        </div>
+        <div class="bg-navy-900 p-5 rounded-2xl border border-slate-800 shadow-sm flex items-start justify-between text-white">
+          <div>
+            <p class="text-xs font-semibold text-blue-300 uppercase tracking-wide">Saldo / Fluxo</p>
+            <h3 class="text-2xl font-display font-bold mt-1 ${saldo >= 0 ? 'text-white' : 'text-red-300'}">${formatCurrency(saldo)}</h3>
+            <p class="text-[11px] text-slate-400 mt-1">Resultado líquido</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-white/10 text-blue-300 flex items-center justify-center text-lg"><i class="fa-solid fa-scale-balanced"></i></div>
+        </div>
+      `;
+
+      document.getElementById('dashboard-fleet-kpis').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-slate-100 text-navy-900 flex items-center justify-center text-lg"><i class="fa-solid fa-truck"></i></div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Veículos na Frota</p>
+            <p class="text-xl font-display font-bold text-navy-900">${veh.length} <span class="text-xs font-normal text-slate-500">(${veh.filter(v => v.status === 'Em Manutenção').length} em manutenção)</span></p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-navy-700 flex items-center justify-center text-lg"><i class="fa-solid fa-route"></i></div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Entregas / Rotas Ativas</p>
+            <p class="text-xl font-display font-bold text-navy-900">${rotasAndamento} <span class="text-xs font-normal text-slate-500">de ${rot.length} registradas</span></p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-gas-pump"></i></div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Custos Logísticos (Frota)</p>
+            <p class="text-xl font-display font-bold text-navy-900">${formatCurrency(custosLog)}</p>
+          </div>
+        </div>
+      `;
+
+      renderDashboardCharts(fin, mnt);
+      renderDashboardAlerts(fin, veh);
+    }
+
+    function renderDashboardCharts(fin, mnt) {
+      // Cashflow chart (last 6 months based on vencimento)
+      const monthsMap = {};
+      const monthOrder = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
+      monthOrder.forEach(m => monthsMap[m] = { receita: 0, despesa: 0 });
+      fin.forEach(f => {
+        const m = (f.vencimento || '').slice(0, 7);
+        if (monthsMap[m]) {
+          if (f.tipo === 'Receita') monthsMap[m].receita += Number(f.valor);
+          else monthsMap[m].despesa += Number(f.valor);
+        }
+      });
+
+      const labels = monthOrder.map(m => {
+        const [y, mo] = m.split('-');
+        const names = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+        return `${names[Number(mo)-1]}/${y.slice(2)}`;
+      });
+
+      const ctx1 = document.getElementById('chart-cashflow');
+      if (cashflowChartInstance) cashflowChartInstance.destroy();
+      cashflowChartInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Receitas', data: monthOrder.map(m => monthsMap[m].receita), backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Despesas', data: monthOrder.map(m => monthsMap[m].despesa), backgroundColor: '#ef4444', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k' }
+            }
+          }
+        }
+      });
+
+      // Logistics cost chart
+      const catTotals = { 'Abastecimento': 0, 'Manutenção': 0, 'Pneus': 0, 'Pedágio': 0, 'Outros': 0 };
+      mnt.forEach(item => {
+        if (item.tipo === 'Abastecimento') catTotals['Abastecimento'] += Number(item.valor || 0);
+        else if ((item.tipo || '').includes('Manutenção')) catTotals['Manutenção'] += Number(item.valor || 0);
+        else if (item.tipo === 'Pneus') catTotals['Pneus'] += Number(item.valor || 0);
+        else if (item.tipo === 'Pedágio') catTotals['Pedágio'] += Number(item.valor || 0);
+        else catTotals['Outros'] += Number(item.valor || 0);
+      });
+
+      const hasLogisticsData = Object.values(catTotals).some(v => v > 0);
+      const ctx2 = document.getElementById('chart-logistics');
+      if (logisticsChartInstance) logisticsChartInstance.destroy();
+      logisticsChartInstance = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: hasLogisticsData ? Object.keys(catTotals) : ['Sem custos registrados'],
+          datasets: [{
+            data: hasLogisticsData ? Object.values(catTotals) : [1],
+            backgroundColor: hasLogisticsData ? ['#1e3a8a', '#f59e0b', '#0f172a', '#10b981', '#94a3b8'] : ['#e2e8f0'],
+            borderWidth: 2,
+            borderColor: '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+              enabled: hasLogisticsData
+            }
+          }
+        }
+      });
+    }
+
+    function renderDashboardAlerts(fin, veh) {
+      const alerts = [];
+      fin.filter(f => f.status === 'Atrasado').forEach(f => {
+        alerts.push({
+          type: 'danger', icon: 'fa-circle-exclamation',
+          title: `Conta Atrasada: ${f.descricao}`,
+          sub: `${getClientName(f.clientId)} • ${formatCurrency(f.valor)} (Venc: ${formatDate(f.vencimento)})`
+        });
+      });
+      fin.filter(f => f.status === 'Pendente').forEach(f => {
+        alerts.push({
+          type: 'warning', icon: 'fa-clock',
+          title: `A vencer: ${f.descricao}`,
+          sub: `${getClientName(f.clientId)} • ${formatCurrency(f.valor)} (Venc: ${formatDate(f.vencimento)})`
+        });
+      });
+      veh.filter(v => v.status === 'Em Manutenção').forEach(v => {
+        alerts.push({
+          type: 'warning', icon: 'fa-wrench',
+          title: `Veículo em Manutenção: ${v.placa}`,
+          sub: `${v.modelo} • ${getClientName(v.clientId)}`
+        });
+      });
+      // Doc expiring soon (within 30 days of Dec 28, 2026)
+      const now = new Date('2026-12-28');
+      veh.forEach(v => {
+        if (!v.vencDoc) return;
+        const diffDays = Math.ceil((new Date(v.vencDoc) - now) / (1000 * 60 * 60 * 24));
+        if (diffDays <= 30) {
+          alerts.push({
+            type: diffDays < 0 ? 'danger' : 'info', icon: 'fa-id-card',
+            title: `Doc. / Seguro Próximo: ${v.placa}`,
+            sub: `Vence em ${formatDate(v.vencDoc)} (${getClientName(v.clientId)})`
+          });
+        }
+      });
+
+      // Documentos CNPJ vencidos ou a vencer
+      filterByActiveClient(db.documents || []).forEach(d => {
+        if (d.status === 'Vencido' || d.status === 'A Vencer') {
+          alerts.push({
+            type: d.status === 'Vencido' ? 'danger' : 'warning', icon: 'fa-file-shield',
+            title: `CNPJ/Burocracia: ${d.titulo}`,
+            sub: `${getClientName(d.clientId)} • ${d.status} (Venc: ${formatDate(d.vencimento)})`
+          });
+        }
+      });
+
+      // Rotinas/Agenda pendentes
+      filterByActiveClient(db.agenda || []).filter(a => a.status !== 'Concluído').slice(0, 5).forEach(a => {
+        alerts.push({
+          type: 'info', icon: 'fa-calendar-check',
+          title: `Agenda (${a.frequencia}): ${a.titulo}`,
+          sub: `${getClientName(a.clientId)} • Data: ${formatDate(a.data)} ${a.hora || ''}`
+        });
+      });
+
+      const countEl = document.getElementById('alerts-count');
+      const container = document.getElementById('dashboard-alerts');
+      if (countEl) countEl.textContent = `${alerts.length} ${alerts.length === 1 ? 'alerta' : 'alertas'}`;
+
+      if (!container) return;
+
+      if (!alerts.length) {
+        container.innerHTML = `
+          <div class="col-span-full p-6 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-base mb-1.5 block"></i>
+            Nenhum alerta ou pendência crítica no momento.
+          </div>`;
+        return;
+      }
+
+      const styleMap = {
+        danger: 'bg-red-50/80 border-red-200 text-red-900',
+        warning: 'bg-amber-50/80 border-amber-200 text-amber-900',
+        info: 'bg-blue-50/80 border-blue-200 text-navy-900'
+      };
+      const iconColorMap = {
+        danger: 'bg-red-100 text-red-600',
+        warning: 'bg-amber-100 text-amber-600',
+        info: 'bg-blue-100 text-navy-700'
+      };
+
+      container.innerHTML = alerts.map(al => `
+        <div class="p-3.5 rounded-xl border ${styleMap[al.type] || styleMap.info} flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg ${iconColorMap[al.type] || iconColorMap.info} flex items-center justify-center shrink-0 mt-0.5 text-xs">
+            <i class="fa-solid ${al.icon}"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold truncate">${al.title}</p>
+            <p class="text-[11px] opacity-80 mt-0.5">${al.sub}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderClientes() {
+      const searchEl = document.getElementById('client-search');
+      const statusEl = document.getElementById('client-status-filter');
+      const search = searchEl ? (searchEl.value || '').toLowerCase() : '';
+      const statusFilter = statusEl ? statusEl.value : 'all';
+
+      const list = db.clients.filter(c => {
+        const matchText = `${c.nomeFantasia || ''} ${c.razaoSocial || ''} ${c.cnpj || ''} ${c.cidade || ''}`.toLowerCase().includes(search);
+        const matchStatus = statusFilter === 'all' || c.status === statusFilter;
+        return matchText && matchStatus;
+      });
+
+      const grid = document.getElementById('clients-grid');
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-dashed border-slate-300">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-navy-700 flex items-center justify-center text-2xl mb-3">
+              <i class="fa-solid fa-building-user"></i>
+            </div>
+            <h3 class="font-display font-bold text-slate-900 text-base">Nenhum cliente cadastrado ainda</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Comece cadastrando sua primeira empresa para gerenciar financeiro, frotas e planos de ação.</p>
+            <button onclick="openClientModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-plus"></i> Cadastrar Primeiro Cliente
+            </button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(c => {
+        const vehCount = db.vehicles.filter(v => v.clientId === c.id).length;
+        const isActive = activeClientId === c.id;
+        return `
+          <div class="bg-white rounded-2xl p-5 border ${isActive ? 'border-navy-700 ring-2 ring-blue-100' : 'border-slate-200'} shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="font-display font-bold text-base text-navy-900">${c.nomeFantasia}</h3>
+                  <p class="text-xs text-slate-500">${c.razaoSocial}</p>
+                </div>
+                ${statusBadge(c.status)}
+              </div>
+              <div class="space-y-1.5 text-xs text-slate-600">
+                <p><i class="fa-solid fa-id-badge w-4 text-slate-400"></i> <strong>CNPJ:</strong> ${c.cnpj}</p>
+                <p><i class="fa-solid fa-briefcase w-4 text-slate-400"></i> <strong>Segmento:</strong> ${c.segmento}</p>
+                <p><i class="fa-solid fa-user-tie w-4 text-slate-400"></i> <strong>Resp.:</strong> ${c.responsavel} • ${c.telefone}</p>
+                <p><i class="fa-solid fa-location-dot w-4 text-slate-400"></i> ${c.cidade}</p>
+                <p><i class="fa-solid fa-truck w-4 text-slate-400"></i> <strong>Frota:</strong> ${vehCount} veículo(s)</p>
+              </div>
+              ${c.observacoes ? `<p class="mt-3 p-2.5 rounded-lg bg-slate-50 text-[11px] text-slate-600 border border-slate-100"><i class="fa-solid fa-note-sticky text-slate-400 mr-1"></i> ${c.observacoes}</p>` : ''}
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[10px] uppercase font-semibold text-slate-400">Fee Mensal</p>
+                <p class="text-sm font-display font-bold text-navy-900">${formatCurrency(c.fee)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 no-print">
+                <button onclick="changeActiveClient('${c.id}')" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-navy-700 text-xs font-semibold transition" title="Filtrar todo o sistema para este cliente">
+                  <i class="fa-solid fa-crosshairs mr-1"></i> Gerenciar
+                </button>
+                <button onclick="openClientModal('${c.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-navy-900" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                <button onclick="deleteClient('${c.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openClientModal(id = null) {
+      const c = id ? db.clients.find(x => x.id === id) : {};
+      openModal(id ? 'Editar Cliente' : 'Novo Cliente / Empresa', `
+        <form onsubmit="saveClient(event, '${id || ''}')" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Razão Social *</label>
+              <input name="razaoSocial" required value="${c.razaoSocial || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Fantasia *</label>
+              <input name="nomeFantasia" required value="${c.nomeFantasia || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">CNPJ</label>
+              <input name="cnpj" value="${c.cnpj || ''}" placeholder="00.000.000/0001-00" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Segmento</label>
+              <input name="segmento" value="${c.segmento || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Cidade / UF</label>
+              <input name="cidade" value="${c.cidade || ''}" placeholder="Castro / PR" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Contato / Responsável</label>
+              <input name="responsavel" value="${c.responsavel || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone</label>
+              <input name="telefone" value="${c.telefone || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
+              <input name="email" type="email" value="${c.email || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Fee / Honorário Mensal (R$)</label>
+              <input name="fee" type="number" step="0.01" value="${c.fee || 0}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+              <select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                ${['Ativo', 'Em Implantação', 'Inativo'].map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Observações da Consultoria</label>
+              <textarea name="observacoes" rows="3" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">${c.observacoes || ''}</textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-navy-700 hover:bg-navy-800 text-white">Salvar Cliente</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveClient(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = Object.fromEntries(fd.entries());
+      data.fee = Number(data.fee || 0);
+      if (id) {
+        const idx = db.clients.findIndex(c => c.id === id);
+        if (idx > -1) db.clients[idx] = { ...db.clients[idx], ...data };
+        showToast('Cliente atualizado com sucesso!');
+      } else {
+        db.clients.push({ id: uid('cli'), ...data });
+        showToast('Novo cliente cadastrado!');
+      }
+      saveData();
+      populateClientSelector();
+      closeModal();
+      renderClientes();
+    }
+
+    function deleteClient(id) {
+      db.clients = db.clients.filter(c => c.id !== id);
+      if (activeClientId === id) activeClientId = 'all';
+      saveData();
+      populateClientSelector();
+      renderClientes();
+      showToast('Cliente excluído.', 'info');
+    }
+
+    // =========================================================================
+    // TAB: CNPJ & BUROCRACIA
+    // =========================================================================
+    function renderCnpj() {
+      const docs = filterByActiveClient(db.documents || []);
+      const validos = docs.filter(d => d.status === 'Válido').length;
+      const aVencer = docs.filter(d => d.status === 'A Vencer' || d.status === 'Em Renovação').length;
+      const vencidos = docs.filter(d => d.status === 'Vencido').length;
+
+      document.getElementById('cnpj-summary-cards').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-semibold text-slate-500 uppercase">Documentos Válidos</p><p class="text-xl font-display font-bold text-emerald-600 mt-1">${validos}</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-semibold text-slate-500 uppercase">A Vencer / Renovação</p><p class="text-xl font-display font-bold text-amber-600 mt-1">${aVencer}</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-semibold text-slate-500 uppercase">Vencidos</p><p class="text-xl font-display font-bold text-red-600 mt-1">${vencidos}</p></div>
+      `;
+
+      const fType = document.getElementById('cnpj-filter-type').value;
+      const fStatus = document.getElementById('cnpj-filter-status').value;
+      const list = docs.filter(d => (fType === 'all' || d.tipo === fType) && (fStatus === 'all' || d.status === fStatus));
+
+      const tbody = document.getElementById('cnpj-table-body');
+      if (!list.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-4 py-12 text-center">
+              <i class="fa-solid fa-file-shield text-3xl text-slate-300 mb-3"></i>
+              <p class="font-display font-bold text-slate-800 text-sm">Nenhum documento ou certidão cadastrado</p>
+              <p class="text-xs text-slate-500 mt-1 mb-4">Controle CNDs, alvarás, certificados digitais e contratos do CNPJ.</p>
+              <button onclick="openDocModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-semibold">
+                <i class="fa-solid fa-plus"></i> Novo Documento
+              </button>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(d => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3"><p class="font-semibold text-slate-900">${d.titulo}</p><p class="text-xs text-slate-500">${getClientName(d.clientId)}</p></td>
+          <td class="px-4 py-3 text-xs text-slate-700">${d.tipo}</td>
+          <td class="px-4 py-3 text-xs text-slate-600 font-mono">${d.protocolo || '-'}</td>
+          <td class="px-4 py-3 text-xs text-slate-600">${formatDate(d.emissao)}</td>
+          <td class="px-4 py-3 text-xs font-semibold text-slate-800">${formatDate(d.vencimento)}</td>
+          <td class="px-4 py-3 text-center">${statusBadge(d.status)}</td>
+          <td class="px-4 py-3 text-right no-print">
+            <button onclick="openDocModal('${d.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteDoc('${d.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openDocModal(id = null) {
+      const d = id ? db.documents.find(x => x.id === id) : { clientId: activeClientId !== 'all' ? activeClientId : (db.clients[0]?.id || ''), tipo: 'Alvará / Licença', status: 'Válido' };
+      openModal(id ? 'Editar Documento / Licença' : 'Novo Documento Administrativo', `
+        <form onsubmit="saveDoc(event, '${id || ''}')" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Nome / Descrição *</label><input name="titulo" required value="${d.titulo || ''}" placeholder="Ex: Alvará de Funcionamento Matriz" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Cliente</label><select name="clientId" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${db.clients.map(c => `<option value="${c.id}" ${d.clientId === c.id ? 'selected' : ''}>${c.nomeFantasia}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label><select name="tipo" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${['Alvará / Licença','Certificado Digital','Contrato / Procuração','ANTT / Licença de Transporte','Seguro / Apólice','Acomp. CND (Prazos)','Outro'].map(t => `<option value="${t}" ${d.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Protocolo / Nº</label><input name="protocolo" value="${d.protocolo || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Status</label><select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${['Válido','A Vencer','Vencido','Em Renovação'].map(s => `<option value="${s}" ${d.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Data Emissão</label><input name="emissao" type="date" value="${d.emissao || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Data Vencimento</label><input name="vencimento" type="date" value="${d.vencimento || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-navy-700 hover:bg-navy-800 text-white">Salvar Documento</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveDoc(e, id) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      if (id) {
+        const idx = db.documents.findIndex(x => x.id === id);
+        if (idx > -1) db.documents[idx] = { ...db.documents[idx], ...data };
+        showToast('Documento atualizado!');
+      } else {
+        db.documents.push({ id: uid('doc'), ...data });
+        showToast('Documento cadastrado!');
+      }
+      saveData();
+      closeModal();
+      renderCnpj();
+    }
+
+    function deleteDoc(id) {
+      db.documents = db.documents.filter(x => x.id !== id);
+      saveData();
+      renderCnpj();
+      showToast('Documento excluído.', 'info');
+    }
+
+    // =========================================================================
+    // TAB: EQUIPE & RH
+    // =========================================================================
+    function renderRh() {
+      const search = (document.getElementById('rh-search').value || '').toLowerCase();
+      const allEmp = filterByActiveClient(db.employees || []);
+      const ativos = allEmp.filter(e => e.status === 'Ativo');
+      const folha = ativos.reduce((a, b) => a + Number(b.salario || 0), 0);
+
+      document.getElementById('rh-summary-cards').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-semibold text-slate-500 uppercase">Total de Funcionários</p><p class="text-xl font-display font-bold text-navy-900 mt-1">${allEmp.length}</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-semibold text-slate-500 uppercase">Ativos</p><p class="text-xl font-display font-bold text-emerald-600 mt-1">${ativos.length}</p></div>
+        <div class="bg-navy-900 p-4 rounded-2xl shadow-sm text-white"><p class="text-[11px] font-semibold text-blue-300 uppercase">Folha Salarial Mensal</p><p class="text-xl font-display font-bold mt-1">${formatCurrency(folha)}</p></div>
+      `;
+
+      const list = allEmp.filter(e => `${e.nome} ${e.cargo} ${e.setor}`.toLowerCase().includes(search));
+      const tbody = document.getElementById('rh-table-body');
+      if (!list.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="px-4 py-12 text-center">
+              <i class="fa-solid fa-users-gear text-3xl text-slate-300 mb-3"></i>
+              <p class="font-display font-bold text-slate-800 text-sm">Nenhum funcionário cadastrado</p>
+              <p class="text-xs text-slate-500 mt-1 mb-4">Gerencie colaboradores, cargos, salários, ASO e férias por empresa.</p>
+              <button onclick="openEmployeeModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-semibold">
+                <i class="fa-solid fa-user-plus"></i> Novo Funcionário
+              </button>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(e => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3"><p class="font-semibold text-slate-900">${e.nome}</p><p class="text-xs text-slate-500">${getClientName(e.clientId)}</p></td>
+          <td class="px-4 py-3 text-xs text-slate-700">${e.cargo} <span class="text-slate-400">• ${e.setor || '-'}</span></td>
+          <td class="px-4 py-3 text-xs text-slate-600">${e.vinculo}</td>
+          <td class="px-4 py-3 text-xs text-slate-600">${formatDate(e.admissao)}</td>
+          <td class="px-4 py-3 text-xs text-slate-600">${e.proxAso ? formatDate(e.proxAso) : '-'}</td>
+          <td class="px-4 py-3 text-right font-semibold text-slate-900">${formatCurrency(e.salario)}</td>
+          <td class="px-4 py-3 text-center">${statusBadge(e.status)}</td>
+          <td class="px-4 py-3 text-right no-print">
+            <button onclick="openEmployeeModal('${e.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteEmployee('${e.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openEmployeeModal(id = null) {
+      const e = id ? db.employees.find(x => x.id === id) : { clientId: activeClientId !== 'all' ? activeClientId : (db.clients[0]?.id || ''), vinculo: 'CLT', status: 'Ativo' };
+      openModal(id ? 'Editar Funcionário' : 'Novo Funcionário', `
+        <form onsubmit="saveEmployee(event, '${id || ''}')" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Nome Completo *</label><input name="nome" required value="${e.nome || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Empresa</label><select name="clientId" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${db.clients.map(c => `<option value="${c.id}" ${e.clientId === c.id ? 'selected' : ''}>${c.nomeFantasia}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Cargo *</label><input name="cargo" required value="${e.cargo || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Setor</label><input name="setor" value="${e.setor || ''}" placeholder="Operacional, Adm, Frota..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Vínculo</label><select name="vinculo" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${['CLT','PJ','Estágio','Temporário','Sócio'].map(v => `<option value="${v}" ${e.vinculo === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Salário Mensal (R$)</label><input name="salario" type="number" step="0.01" value="${e.salario || 0}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Data Admissão</label><input name="admissao" type="date" value="${e.admissao || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Próx. ASO / Férias</label><input name="proxAso" type="date" value="${e.proxAso || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Status</label><select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${['Ativo','Férias','Afastado','Desligado'].map(s => `<option value="${s}" ${e.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-navy-700 hover:bg-navy-800 text-white">Salvar Funcionário</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEmployee(e, id) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      data.salario = Number(data.salario || 0);
+      if (id) {
+        const idx = db.employees.findIndex(x => x.id === id);
+        if (idx > -1) db.employees[idx] = { ...db.employees[idx], ...data };
+        showToast('Funcionário atualizado!');
+      } else {
+        db.employees.push({ id: uid('emp'), ...data });
+        showToast('Funcionário cadastrado!');
+      }
+      saveData();
+      closeModal();
+      renderRh();
+    }
+
+    function deleteEmployee(id) {
+      db.employees = db.employees.filter(x => x.id !== id);
+      saveData();
+      renderRh();
+      showToast('Funcionário excluído.', 'info');
+    }
+
+    // =========================================================================
+    // TAB: AGENDA & ROTINAS (DIÁRIA / SEMANAL / MENSAL)
+    // =========================================================================
+    function setAgendaFilter(freq) {
+      currentAgendaFilter = freq;
+      document.querySelectorAll('.ag-filter-btn').forEach(btn => {
+        if (btn.dataset.ag === freq) {
+          btn.className = 'ag-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white';
+        } else {
+          btn.className = 'ag-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100';
+        }
+      });
+      renderAgenda();
+    }
+
+    function renderAgenda() {
+      const list = filterByActiveClient(db.agenda || [])
+        .filter(a => currentAgendaFilter === 'all' || a.frequencia === currentAgendaFilter)
+        .sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+
+      const container = document.getElementById('agenda-list');
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-dashed border-slate-300">
+            <i class="fa-solid fa-calendar-check text-3xl text-slate-300 mb-3"></i>
+            <p class="font-display font-bold text-slate-800 text-sm">Nenhuma rotina ou compromisso cadastrado</p>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Organize tarefas diárias, semanais, mensais e reuniões da assessoria.</p>
+            <button onclick="openAgendaModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-semibold">
+              <i class="fa-solid fa-plus"></i> Nova Rotina / Compromisso
+            </button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(a => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-navy-700">${a.frequencia}</span>
+              ${statusBadge(a.status)}
+            </div>
+            <h4 class="font-display font-bold text-slate-900 ${a.status === 'Concluído' ? 'line-through text-slate-400' : ''}">${a.titulo}</h4>
+            <p class="text-xs text-slate-500"><i class="fa-solid fa-building mr-1"></i> ${getClientName(a.clientId)}</p>
+            <p class="text-xs text-slate-600"><i class="fa-solid fa-clock mr-1"></i> ${formatDate(a.data)} ${a.hora ? 'às ' + a.hora : ''}</p>
+            ${a.obs ? `<p class="text-[11px] text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-100">${a.obs}</p>` : ''}
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between no-print">
+            ${a.status !== 'Concluído'
+              ? `<button onclick="completeAgenda('${a.id}')" class="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold">Concluir</button>`
+              : `<span class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-check"></i> Feito</span>`
+            }
+            <div class="flex gap-1">
+              <button onclick="openAgendaModal('${a.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteAgenda('${a.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openAgendaModal(id = null) {
+      const a = id ? db.agenda.find(x => x.id === id) : { clientId: activeClientId !== 'all' ? activeClientId : (db.clients[0]?.id || ''), frequencia: 'Diária', status: 'Pendente', data: '2026-12-28' };
+      openModal(id ? 'Editar Rotina / Compromisso' : 'Nova Rotina ou Compromisso', `
+        <form onsubmit="saveAgenda(event, '${id || ''}')" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Título *</label><input name="titulo" required value="${a.titulo || ''}" placeholder="Ex: Conferência de caixa e extratos" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Cliente</label><select name="clientId" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${db.clients.map(c => `<option value="${c.id}" ${a.clientId === c.id ? 'selected' : ''}>${c.nomeFantasia}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Frequência</label><select name="frequencia" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${['Diária','Semanal','Mensal','Compromisso'].map(f => `<option value="${f}" ${a.frequencia === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Data</label><input name="data" type="date" value="${a.data || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Horário</label><input name="hora" type="time" value="${a.hora || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Status</label><select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${['Pendente','Em Andamento','Concluído'].map(s => `<option value="${s}" ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label><textarea name="obs" rows="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">${a.obs || ''}</textarea></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-navy-700 hover:bg-navy-800 text-white">Salvar</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveAgenda(e, id) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      if (id) {
+        const idx = db.agenda.findIndex(x => x.id === id);
+        if (idx > -1) db.agenda[idx] = { ...db.agenda[idx], ...data };
+        showToast('Rotina atualizada!');
+      } else {
+        db.agenda.push({ id: uid('ag'), ...data });
+        showToast('Rotina adicionada!');
+      }
+      saveData();
+      closeModal();
+      renderAgenda();
+    }
+
+    function completeAgenda(id) {
+      const a = db.agenda.find(x => x.id === id);
+      if (a) {
+        a.status = 'Concluído';
+        saveData();
+        renderAgenda();
+        showToast('Rotina concluída!');
+      }
+    }
+
+    function deleteAgenda(id) {
+      db.agenda = db.agenda.filter(x => x.id !== id);
+      saveData();
+      renderAgenda();
+      showToast('Item removido da agenda.', 'info');
+    }
+
+    // =========================================================================
+    // TAB 5: CONSULTORIA & 5W2H
+    // =========================================================================
+    function handleGlobalSearch(e) {
+      if (e.key !== 'Enter') return;
+      const q = (e.target.value || '').trim().toLowerCase();
+      if (!q) return;
+      const clientMatch = db.clients.find(c => `${c.nomeFantasia} ${c.razaoSocial} ${c.cnpj}`.toLowerCase().includes(q));
+      if (clientMatch) {
+        switchTab('clientes');
+        document.getElementById('client-search').value = q;
+        renderClientes();
+        showToast(`Buscando cliente: "${q}"`, 'info');
+        return;
+      }
+      const finMatch = db.finance.find(f => `${f.descricao} ${f.categoria}`.toLowerCase().includes(q));
+      if (finMatch) {
+        switchTab('financeiro');
+        const finSearch = document.getElementById('fin-filter-search');
+        if (finSearch) finSearch.value = q;
+        renderFinanceiro();
+        showToast(`Buscando lançamento: "${q}"`, 'info');
+        return;
+      }
+      showToast(`Nenhum resultado rápido para "${q}".`, 'info');
+    }
+
+    function renderConsultoria() {
+      const statusFilterEl = document.getElementById('task-filter-status');
+      const statusFilter = statusFilterEl ? statusFilterEl.value : 'all';
+      const tasks = filterByActiveClient(db.tasks).filter(t => statusFilter === 'all' || t.status === statusFilter);
+      const tContainer = document.getElementById('tasks-list');
+      if (!tasks.length) {
+        tContainer.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 text-center border border-dashed border-slate-300">
+            <i class="fa-solid fa-clipboard-check text-3xl text-slate-300 mb-3"></i>
+            <p class="font-display font-bold text-slate-800 text-sm">Nenhuma ação 5W2H cadastrada</p>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Crie planos de ação estratégicos vinculados aos seus clientes.</p>
+            <button onclick="openTaskModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-semibold transition">
+              <i class="fa-solid fa-plus"></i> Nova Ação
+            </button>
+          </div>`;
+      } else {
+        tContainer.innerHTML = tasks.map(t => `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-navy-700">${t.area}</span>
+                ${statusBadge(t.prioridade)}
+                ${statusBadge(t.status)}
+                ${Number(t.custo) > 0 ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${formatCurrency(t.custo)}</span>` : ''}
+              </div>
+              <h4 class="font-display font-bold text-slate-900 ${t.status === 'Concluída' ? 'line-through text-slate-400' : ''}">${t.titulo}</h4>
+              ${t.como ? `<p class="text-xs text-slate-600"><strong>Como:</strong> ${t.como}</p>` : ''}
+              <p class="text-xs text-slate-500"><i class="fa-solid fa-building mr-1"></i> ${getClientName(t.clientId)} • <i class="fa-solid fa-user ml-1 mr-1"></i> ${t.responsavel} • <i class="fa-solid fa-calendar ml-1 mr-1"></i> Prazo: ${formatDate(t.prazo)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 no-print">
+              ${t.status !== 'Concluída' ? `<button onclick="completeTask('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold">Concluir</button>` : ''}
+              <button onclick="openTaskModal('${t.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteTask('${t.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const notes = filterByActiveClient(db.notes).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+      const nContainer = document.getElementById('notes-list');
+      if (!notes.length) {
+        nContainer.innerHTML = `
+          <div class="text-center py-8 px-4 border border-dashed border-slate-200 rounded-xl">
+            <i class="fa-solid fa-note-sticky text-2xl text-slate-300 mb-2"></i>
+            <p class="text-xs text-slate-500 mb-3">Nenhum parecer técnico registrado.</p>
+            <button onclick="openNoteModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-navy-700 hover:bg-blue-100 text-xs font-semibold transition">
+              <i class="fa-solid fa-plus"></i> Adicionar Parecer
+            </button>
+          </div>`;
+      } else {
+        nContainer.innerHTML = notes.map(n => `
+          <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-amber-800">
+              <span>${getClientName(n.clientId)}</span>
+              <span class="flex items-center gap-2">${formatDate(n.data)} <button onclick="deleteNote('${n.id}')" class="text-amber-600 hover:text-red-600 no-print"><i class="fa-solid fa-trash"></i></button></span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">${n.texto}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openTaskModal(id = null) {
+      const t = id ? db.tasks.find(x => x.id === id) : { clientId: activeClientId !== 'all' ? activeClientId : (db.clients[0]?.id || ''), area: 'Financeiro', prioridade: 'Média', status: 'Pendente' };
+      openModal(id ? 'Editar Ação 5W2H' : 'Nova Ação da Consultoria', `
+        <form onsubmit="saveTask(event, '${id || ''}')" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Título da Ação *</label><input name="titulo" required value="${t.titulo || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Cliente</label><select name="clientId" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${db.clients.map(c => `<option value="${c.id}" ${t.clientId === c.id ? 'selected' : ''}>${c.nomeFantasia}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Área</label><select name="area" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${['Financeiro','Logística','Estratégico'].map(a => `<option value="${a}" ${t.area === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Responsável</label><input name="responsavel" value="${t.responsavel || 'Luiz Correa'}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Prazo</label><input name="prazo" type="date" value="${t.prazo || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Prioridade</label><select name="prioridade" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${['Alta','Média','Baixa'].map(p => `<option value="${p}" ${t.prioridade === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Status</label><select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">${['Pendente','Em Andamento','Concluída'].map(s => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Custo Estimado (R$)</label><input name="custo" type="number" step="0.01" value="${t.custo || 0}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Como executar (How)</label><input name="como" value="${t.como || ''}" placeholder="Ex: Reunião quinzenal + planilha" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-navy-700 hover:bg-navy-800 text-white">Salvar Ação</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveTask(e, id) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      if (id) {
+        const idx = db.tasks.findIndex(x => x.id === id);
+        if (idx > -1) db.tasks[idx] = { ...db.tasks[idx], ...data };
+        showToast('Ação atualizada!');
+      } else {
+        db.tasks.push({ id: uid('tsk'), ...data });
+        showToast('Ação adicionada!');
+      }
+      saveData();
+      closeModal();
+      renderConsultoria();
+    }
+
+    function completeTask(id) {
+      const t = db.tasks.find(x => x.id === id);
+      if (t) {
+        t.status = 'Concluída';
+        saveData();
+        renderConsultoria();
+        showToast('Ação concluída!');
+      }
+    }
+
+    function deleteTask(id) {
+      db.tasks = db.tasks.filter(x => x.id !== id);
+      saveData();
+      renderConsultoria();
+      showToast('Ação excluída.', 'info');
+    }
+
+    function openNoteModal() {
+      const defClient = activeClientId !== 'all' ? activeClientId : (db.clients[0]?.id || '');
+      openModal('Novo Parecer Técnico / Nota', `
+        <form onsubmit="saveNote(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente</label>
+            <select name="clientId" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+              ${db.clients.map(c => `<option value="${c.id}" ${defClient === c.id ? 'selected' : ''}>${c.nomeFantasia}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Parecer / Observação *</label>
+            <textarea name="texto" required rows="4" placeholder="Digite o parecer técnico ou resumo da reunião..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-navy-700 hover:bg-navy-800 text-white">Salvar Nota</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveNote(e) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      db.notes.push({ id: uid('not'), data: new Date().toISOString().slice(0, 10), ...data });
+      saveData();
+      closeModal();
+      renderConsultoria();
+      showToast('Parecer registrado!');
+    }
+
+    function deleteNote(id) {
+      db.notes = db.notes.filter(x => x.id !== id);
+      saveData();
+      renderConsultoria();
+      showToast('Nota excluída.', 'info');
+    }
+
+    // =========================================================================
+    // TAB 6: BACKUP & CONFIG
+    // =========================================================================
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-luiz-correa-consultoria-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exportado com sucesso!');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (typeof parsed !== 'object' || parsed === null) {
+            throw new Error('Formato inválido');
+          }
+          db = { ...getEmptyData(), ...parsed };
+          activeClientId = 'all';
+          saveData();
+          populateClientSelector();
+          renderCurrentTab();
+          showToast('Backup JSON importado com sucesso!');
+        } catch (err) {
+          console.error('Erro ao importar backup:', err);
+          showToast('Arquivo de backup inválido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function openResetConfirmModal() {
+      openModal('Confirmar Limpeza Total', `
+        <div class="space-y-4">
+          <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm flex items-start gap-3">
+            <i class="fa-solid fa-triangle-exclamation mt-0.5 text-lg"></i>
+            <div>
+              <p class="font-bold">Atenção: esta ação não pode ser desfeita.</p>
+              <p class="text-xs mt-1">Todos os clientes, lançamentos financeiros, veículos, rotas, manutenções, ações 5W2H e pareceres serão removidos permanentemente do navegador.</p>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button type="button" onclick="confirmResetAllData()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white">Sim, Zerar Tudo</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmResetAllData() {
+      db = getEmptyData();
+      activeClientId = 'all';
+      saveData();
+      populateClientSelector();
+      closeModal();
+      renderCurrentTab();
+      showToast('Todos os dados foram zerados com sucesso!', 'info');
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const todayStr = new Date().toLocaleDateString('pt-BR');
+      document.getElementById('sidebar-date').textContent = todayStr;
+      document.getElementById('print-date-label').textContent = `Emitido em: ${todayStr}`;
+      populateClientSelector();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
