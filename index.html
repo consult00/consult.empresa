@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Luiz Correa Consultoria | Gestão Financeira & Logística</title>
@@ -1778,5 +1779,52 @@
       renderDashboard();
     });
   </script>
+            <script>
+(async function() {
+  const supabaseUrl = 'https://' + 'jmhpntelhmsmyixojicw' + '.supabase.co';
+  const supabaseKey = 'sb_publishable_ifQgONPW52yOsmPrcRQhmw_RoD_gOph';
+  const db = supabase.createClient(supabaseUrl, supabaseKey);
+
+  // 1. Ao abrir o site, puxa os dados mais recentes do Supabase
+  const { data } = await db.from('sistema_dados').select('conteudo').eq('id', 1).maybeSingle();
+  
+  if (data && data.conteudo) {
+    const dadosNuvem = JSON.parse(data.conteudo);
+    let atualizou = false;
+    for (const chave in dadosNuvem) {
+      if (localStorage.getItem(chave) !== dadosNuvem[chave]) {
+        localStorage.setItem(chave, dadosNuvem[chave]);
+        atualizou = true;
+      }
+    }
+    // Atualiza a tela se recebeu dados novos da nuvem
+    if (atualizou && !sessionStorage.getItem('sincronizado')) {
+      sessionStorage.setItem('sincronizado', 'sim');
+      location.reload();
+      return;
+    }
+  }
+  sessionStorage.removeItem('sincronizado');
+
+  // 2. Intercepta qualquer salvamento automático do seu sistema e envia para o Supabase
+  const salvarOriginal = localStorage.setItem;
+  localStorage.setItem = function(chave, valor) {
+    salvarOriginal.apply(this, arguments);
+    
+    const pacoteCompleto = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      pacoteCompleto[k] = localStorage.getItem(k);
+    }
+
+    db.from('sistema_dados').upsert({
+      id: 1,
+      conteudo: JSON.stringify(pacoteCompleto)
+    }).then(({ error }) => {
+      if (error) console.error('Erro ao sincronizar com Supabase:', error);
+    });
+  };
+})();
+</script>
 </body>
 </html>
